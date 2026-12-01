@@ -184,8 +184,9 @@ class AppGuardAccessibilityService : AccessibilityService() {
             }
 
             // Track foreground transitions to flush previous app's screen time.
-            // Daily opens are incremented exclusively when the user completes the pause timer
-            // and taps "Continue" in PauseOverlayActivity.
+            // For guarded apps, daily opens increment only after completing the pause timer.
+            // For unguarded apps (not in any enabled group), count each new foreground session
+            // as both an attempt and an open so full history is tracked for every app.
             val transition = DailyOpenTracker.shared.onForegroundPackageChanged(
                 packageName = pkg,
                 nowMs = nowMs,
@@ -193,6 +194,13 @@ class AppGuardAccessibilityService : AccessibilityService() {
                 isInterceptedByPause = false
             )
             flushPreviousDuration(transition.previousPackage, transition.previousDurationMs)
+            if (transition.isNewOpen && activeGroup == null && ::dailyStatsRepository.isInitialized) {
+                val targetKey = InterceptionStateMachine.appTargetKey(pkg)
+                serviceScope.launch {
+                    dailyStatsRepository.incrementAttempt(targetKey)
+                    dailyStatsRepository.incrementOpen(targetKey)
+                }
+            }
         }
 
         if (pkg != InstagramReelsContextTracker.INSTAGRAM_PACKAGE &&
