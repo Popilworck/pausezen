@@ -1,5 +1,6 @@
 package com.pausezen.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -98,6 +99,10 @@ fun GroupEditorScreen(
     onSave: (AppGroup) -> Unit,
     onDelete: ((String) -> Unit)? = null
 ) {
+    BackHandler(enabled = true) {
+        onDismiss()
+    }
+
     var name by remember(initialGroup, presetName) {
         mutableStateOf(initialGroup?.name ?: presetName.ifBlank { "Social Media" })
     }

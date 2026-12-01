@@ -1,5 +1,6 @@
 package com.pausezen.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -134,6 +135,10 @@ fun HomeScreen(
             }
         )
         return
+    }
+
+    BackHandler(enabled = selectedTab != 0) {
+        selectedTab = 0
     }
 
     val appsByPackage = remember(installedApps) { installedApps.associateBy { it.packageName } }
